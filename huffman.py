@@ -4,7 +4,7 @@
 Projet de fin de module - Structures de données (ENSET Mohammedia)
 Implémentation du codage de Huffman (compression sans perte)
 
-Auteurs : HADDOU Outalha & MALLAL Yassine
+Auteurs : HADDOU Outalha & MALAL Yassine
 Encadrante : Prof. RETAL Sara
 
 Le programme implémente :

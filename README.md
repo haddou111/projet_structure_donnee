@@ -2,7 +2,7 @@
 
 **Module :** Structures de Données — ENSET Mohammedia  
 **Encadrante :** Prof. RETAL Sara  
-**Réalisé par :** HADDOU Outalha & MALLAL Yassine  
+**Réalisé par :** HADDOU Outalha & MALAL Yassine  
 **Année universitaire :** 2026 – 2027
 
 Ce projet implémente le **codage de Huffman** en Python, sans bibliothèque de compression externe :
@@ -19,10 +19,12 @@ encodage binaire, décodage et calcul du taux de compression.
 | `test_huffman.py` | 8 tests unitaires automatisés (`unittest`). |
 | `exemples/` | Textes d'entrée : `exemple.txt`, `texte_long.txt`, `texte_repete.txt`. |
 | `resultats/` | Fichiers `.huff`, textes décodés, arbres `.dot` et `statistiques.json`. |
-| `rapport/RAPPORT_Huffman_HADDOU_MALLAL.pdf` | Rapport final au format PDF. |
-| `rapport/RAPPORT_Huffman_HADDOU_MALLAL.docx` | Version éditable du rapport. |
+| `rapport/RAPPORT_Huffman_HADDOU_MALAL.pdf` | Rapport final au format PDF. |
+| `rapport/RAPPORT_Huffman_HADDOU_MALAL.docx` | Version éditable du rapport. |
 | `rapport/images/` | Figures du rapport (arbre de Huffman, schéma, graphique). |
-| `SCRIPT_VIDEO.md` | Scripts de la vidéo de démonstration (HADDOU Outalha et MALLAL Yassine). |
+| `video/VIDEO_Huffman_HADDOU_MALAL.mp4` | Vidéo d'animation Manim (1 min 56 s, 1080p, **sans son**). |
+| `video/README.md` | Découpage, minutage et commande de régénération de la vidéo. |
+| `SCRIPT_VIDEO.md` | Scripts de la vidéo de démonstration (HADDOU Outalha et MALAL Yassine). |
 | `tools/` | Scripts de génération des résultats, des figures et du rapport. |
 
 ---
@@ -106,5 +108,6 @@ python tools/generer_rapport.py     # recrée le rapport DOCX puis PDF
 - David A. Huffman, *A Method for the Construction of Minimum-Redundancy Codes*, 1952.
 - Thomas H. Cormen et al., *Introduction to Algorithms*, MIT Press.
 - Wikipédia, « Codage de Huffman » — https://fr.wikipedia.org/wiki/Codage_de_Huffman
-- Assistant IA DeepSeek (via OpenCode), utilisé comme aide à la génération du code, aux tests et à
-  la rédaction du rapport ; contenu relu, compris et validé par les auteurs.
+- Manim Community (animation de la vidéo de démonstration) — https://www.manim.community/
+- Assistant IA DeepSeek (via OpenCode), utilisé comme aide à la génération du code, aux tests, à
+  la rédaction du rapport et à l'animation vidéo ; contenu relu, compris et validé par les auteurs.

@@ -29,7 +29,7 @@ DOSSIER_RAPPORT = RACINE / "rapport"
 DOSSIER_IMAGES = DOSSIER_RAPPORT / "images"
 FICHIER_STATS = RACINE / "resultats" / "statistiques.json"
 FICHIER_SOURCE = RACINE / "huffman.py"
-NOM_BASE = "RAPPORT_Huffman_HADDOU_MALLAL"
+NOM_BASE = "RAPPORT_Huffman_HADDOU_MALAL"
 CHEMIN_DOCX = DOSSIER_RAPPORT / (NOM_BASE + ".docx")
 CHEMIN_PDF = DOSSIER_RAPPORT / (NOM_BASE + ".pdf")
 
@@ -39,7 +39,7 @@ GRIS = RGBColor(0x55, 0x5F, 0x6D)
 VERT = RGBColor(0x1B, 0x5E, 0x20)
 NOIR = RGBColor(0x22, 0x22, 0x22)
 
-NOM_ETUDIANTS = "HADDOU Outalha & MALLAL Yassine"
+NOM_ETUDIANTS = "HADDOU Outalha & MALAL Yassine"
 TITRE_COURT = "Structures de Données — Codage de Huffman"
 
 
@@ -499,7 +499,7 @@ def creer_page_de_garde(doc: Document) -> None:
     infos = [
         ("Module", "Structures de Données"),
         ("Encadrante", "Prof. RETAL Sara"),
-        ("Réalisé par", "HADDOU Outalha & MALLAL Yassine"),
+        ("Réalisé par", "HADDOU Outalha & MALAL Yassine"),
         ("Année universitaire", "2026 – 2027"),
     ]
     table = doc.add_table(rows=0, cols=2)
@@ -592,7 +592,7 @@ def creer_introduction(doc: Document) -> None:
         doc,
         "Ce travail entre dans le cadre du projet de fin de module du module Structures de "
         "Données, encadré par la professeure RETAL Sara. Il a été réalisé en binôme par HADDOU "
-        "Outalha et MALLAL Yassine. L'objectif est de comprendre le principe du codage de "
+        "Outalha et MALAL Yassine. L'objectif est de comprendre le principe du codage de "
         "Huffman, de le programmer entièrement sans bibliothèque de compression toute faite, "
         "puis de vérifier expérimentalement le taux de compression obtenu."
     )
@@ -1250,7 +1250,7 @@ def creer_annexe_organisation(doc: Document) -> None:
             ["resultats/", "Fichiers .huff générés, textes décodés, arbres .dot et statistiques.json."],
             ["rapport/", "Rapport final en DOCX et PDF, ainsi que ses figures (dossier images/)."],
             ["tools/", "Scripts de génération des résultats, des figures et du rapport."],
-            ["SCRIPT_VIDEO.md", "Scripts de la vidéo de démonstration (HADDOU Outalha et MALLAL Yassine)."],
+            ["SCRIPT_VIDEO.md", "Scripts de la vidéo de démonstration (HADDOU Outalha et MALAL Yassine)."],
             ["README.md", "Guide rapide d'installation, d'utilisation et de régénération."],
         ],
         [4.2, 12.4],
@@ -1273,7 +1273,7 @@ def construire_document() -> None:
 
     # Propriétés du document.
     doc.core_properties.title = "Implémentation du Codage de Huffman"
-    doc.core_properties.author = "HADDOU Outalha & MALLAL Yassine"
+    doc.core_properties.author = "HADDOU Outalha & MALAL Yassine"
     doc.core_properties.subject = "Projet de fin de module - Structures de Données - ENSET Mohammedia"
 
     creer_page_de_garde(doc)

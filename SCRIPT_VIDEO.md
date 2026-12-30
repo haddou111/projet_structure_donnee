@@ -1,7 +1,7 @@
 # Script de la vidéo de démonstration — Codage de Huffman
 
 **Projet de fin de module — Structures de Données (ENSET Mohammedia)**  
-**Réalisé par : HADDOU Outalha & MALLAL Yassine**  
+**Réalisé par : HADDOU Outalha & MALAL Yassine**  
 **Encadrante : Prof. RETAL Sara**
 
 > **Durée totale visée : 1 min 55 s (maximum absolu : 2 min 00 s).**  
@@ -14,7 +14,7 @@
 | Temps | Intervenant | Partie | Durée |
 |---|---|---|---|
 | 0:00 → 0:58 | **HADDOU Outalha** | Principe du codage + construction de l'arbre | 58 s |
-| 0:58 → 1:55 | **MALLAL Yassine** | Table des codes, encodage/décodage, taux de compression, conclusion | 57 s |
+| 0:58 → 1:55 | **MALAL Yassine** | Table des codes, encodage/décodage, taux de compression, conclusion | 57 s |
 | 1:55 → 2:00 | — | Marge (ne pas dépasser) | 5 s |
 
 ---
@@ -23,7 +23,7 @@
 
 ### Texte à dire (à lire naturellement, sans aller trop vite)
 
-> **[0:00 – 0:10]** Bonjour, je m'appelle HADDOU Outalha, et voici mon binôme MALLAL Yassine. Nous présentons le codage de Huffman, réalisé en Python pour le module Structures de Données.
+> **[0:00 – 0:10]** Bonjour, je m'appelle HADDOU Outalha, et voici mon binôme MALAL Yassine. Nous présentons le codage de Huffman, réalisé en Python pour le module Structures de Données.
 >
 > **[0:10 – 0:30]** Le principe : au lieu de coder chaque caractère sur huit bits, Huffman attribue un code court aux caractères fréquents et un code long aux caractères rares. Dans notre exemple, la lettre e apparaît neuf fois : son code fait deux bits, dix. Les caractères présents une seule fois ont un code de cinq bits.
 >
@@ -47,7 +47,7 @@ python huffman.py demo
 
 ---
 
-## 3. Partie 2 — MALLAL Yassine (0:58 → 1:55)
+## 3. Partie 2 — MALAL Yassine (0:58 → 1:55)
 
 ### Texte à dire (à lire naturellement, sans aller trop vite)
 
@@ -100,7 +100,7 @@ python huffman.py decoder resultats/exemple.huff resultats/exemple_decode.txt
 ## 5. Checklist avant l'envoi
 
 - [ ] La vidéo dure **2 minutes maximum** (idéalement 1 min 50 à 1 min 55).
-- [ ] HADDOU Outalha et MALLAL Yassine apparaissent ou sont clairement nommés.
+- [ ] HADDOU Outalha et MALAL Yassine apparaissent ou sont clairement nommés.
 - [ ] Le principe du codage de Huffman est expliqué (codes courts pour les caractères fréquents, codes longs pour les rares).
 - [ ] La construction de l'arbre avec le tas min est évoquée.
 - [ ] L'encodage et le décodage sont montrés en ligne de commande.

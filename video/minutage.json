@@ -1,0 +1,75 @@
+{
+  "duree_totale_s": 116.618,
+  "sections": [
+    {
+      "index": 1,
+      "id": "intro",
+      "intervenant": "HADDOU Outalha",
+      "debut_s": 0.55,
+      "fin_voix_s": 12.91,
+      "fin_s": 13.31,
+      "duree_audio_s": 12.36,
+      "texte": "Bonjour. Je m'appelle HADDOU Outalha, et voici mon binôme MALAL Yassine. Nous allons vous présenter notre projet de fin de module : l'implémentation du codage de Huffman en Python, pour le module Structures de Données."
+    },
+    {
+      "index": 2,
+      "id": "principe",
+      "intervenant": "HADDOU Outalha",
+      "debut_s": 13.86,
+      "fin_voix_s": 32.388,
+      "fin_s": 32.788,
+      "duree_audio_s": 18.528,
+      "texte": "Le principe est simple. Au lieu de coder chaque caractère sur huit bits, le codage de Huffman donne un code court aux caractères fréquents et un code long aux caractères rares. Par exemple, dans notre texte, la lettre e apparaît neuf fois : son code ne fait que deux bits. Les caractères présents une seule fois reçoivent, eux, cinq bits."
+    },
+    {
+      "index": 3,
+      "id": "arbre",
+      "intervenant": "HADDOU Outalha",
+      "debut_s": 33.338,
+      "fin_voix_s": 50.018,
+      "fin_s": 50.418,
+      "duree_audio_s": 16.68,
+      "texte": "Pour construire l'arbre, le programme compte d'abord les fréquences, puis place chaque caractère dans une file de priorité : un tas min. Il fusionne ensuite les deux poids les plus faibles jusqu'à obtenir un seul arbre. Enfin, on lit les codes : zéro pour une branche gauche, un pour une branche droite."
+    },
+    {
+      "index": 4,
+      "id": "encodage",
+      "intervenant": "MALAL Yassine",
+      "debut_s": 50.968,
+      "fin_voix_s": 69.856,
+      "fin_s": 70.256,
+      "duree_audio_s": 18.888,
+      "texte": "Merci Haddou. Voici la table des codes obtenue. Pour encoder le texte, on remplace chaque caractère par son code : le e devient dix, l'espace devient un, un, zéro, et le x devient zéro, zéro, zéro. Le texte de trente-sept caractères devient alors un flux de cent vingt-sept bits, soit seize octets."
+    },
+    {
+      "index": 5,
+      "id": "decodage",
+      "intervenant": "MALAL Yassine",
+      "debut_s": 70.806,
+      "fin_voix_s": 86.622,
+      "fin_s": 87.022,
+      "duree_audio_s": 15.816,
+      "texte": "Notre programme fonctionne en ligne de commande. La commande encoder crée un fichier point huff qui contient l'arbre et les bits compressés. La commande decoder relit ce fichier, parcourt l'arbre bit par bit, et retrouve exactement le texte original : la compression est donc sans perte."
+    },
+    {
+      "index": 6,
+      "id": "resultats",
+      "intervenant": "MALAL Yassine",
+      "debut_s": 87.572,
+      "fin_voix_s": 103.676,
+      "fin_s": 104.076,
+      "duree_audio_s": 16.104,
+      "texte": "Regardons les résultats. Sur le texte long de mille quatre cent soixante-dix-sept caractères, le flux passe de mille cinq cent treize octets à huit cent deux octets : le gain théorique est de quarante-sept pour cent. Même en comptant l'en-tête, le fichier complet reste vingt-quatre pour cent plus petit que l'original."
+    },
+    {
+      "index": 7,
+      "id": "conclusion",
+      "intervenant": "MALAL Yassine",
+      "debut_s": 104.626,
+      "fin_voix_s": 116.218,
+      "fin_s": 116.618,
+      "duree_audio_s": 11.592,
+      "texte": "Conclusion : le codage de Huffman est simple, rapide et efficace. Il illustre parfaitement l'utilisation des arbres binaires et des tas min en algorithmique. Merci de votre attention."
+    }
+  ]
+}

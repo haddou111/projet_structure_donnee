@@ -14,3 +14,7 @@ Desktop.ini
 *.tmp
 *.bak
 ~$*
+
+# Rendu vidéo Manim
+video/manim_media*/
+video/*.log
