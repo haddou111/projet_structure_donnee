@@ -24,6 +24,7 @@ encodage binaire, décodage et calcul du taux de compression.
 | `rapport/images/` | Figures du rapport (arbre de Huffman, schéma, graphique). |
 | `video/VIDEO_Huffman_HADDOU_MALAL.mp4` | Vidéo d'animation Manim (1 min 37 s, 1080p, **sans son**, accélérée ×1,2). |
 | `video/README.md` | Découpage, minutage et commande de régénération de la vidéo. |
+| `presentation/index.html` | Présentation HTML interactive en 7 diapositives (contrôlable au clavier, avec notes de l'orateur). |
 | `SCRIPT_VIDEO.md` | Scripts de la vidéo de démonstration (HADDOU Outalha et MALAL Yassine). |
 | `tools/` | Scripts de génération des résultats, des figures et du rapport. |
 
@@ -101,7 +102,16 @@ python tools/generer_rapport.py     # recrée le rapport DOCX puis PDF
 
 ---
 
-## 6. Ressources et références
+## 6. Présentation HTML interactive
+
+Ouvrez `presentation/index.html` dans un navigateur pour lancer une présentation en 7 diapositives
+reprenant le contenu de la vidéo. Elle fonctionne hors ligne et se contrôle au clavier :
+`←` / `→` ou `Espace` pour naviguer, `F` pour le plein écran, `N` pour afficher les notes de
+l'orateur (script de HADDOU et de MALAL). Voir `presentation/README.md` pour plus de détails.
+
+---
+
+## 7. Ressources et références
 
 - Énoncé du projet et cours de Structures de Données, Prof. RETAL Sara, ENSET Mohammedia.
 - Documentation Python : `heapq`, `json` — https://docs.python.org/fr/3/library/

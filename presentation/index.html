@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codage de Huffman — Présentation</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111c33;
+      --panel-2: #0d1729;
+      --border: #2b3f63;
+      --blue: #4ea1ff;
+      --blue-light: #9cc9ff;
+      --green: #4cd97b;
+      --green-dark: #123524;
+      --yellow: #ffd166;
+      --red: #ff6b6b;
+      --text: #f4f7fb;
+      --muted: #9fb0c8;
+      --dim: #5b6b82;
+      --mono: 'Consolas', 'Cascadia Mono', 'Courier New', monospace;
+      --sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(78, 161, 255, .14), transparent 36%),
+        radial-gradient(circle at 88% 100%, rgba(76, 217, 123, .11), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Structure générale ---------- */
+    .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 3.2vh 4.2vw 8.8vh;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(22px);
+      transition: opacity .35s ease, transform .35s ease, visibility .35s;
+      pointer-events: none;
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    .slide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2vw;
+      flex: 0 0 auto;
+      margin-bottom: 2vh;
+    }
+    .heading { display: flex; align-items: center; gap: .9vw; min-width: 0; }
+    .accent {
+      width: 5px;
+      height: clamp(22px, 2.4vw, 42px);
+      border-radius: 4px;
+      background: var(--blue);
+      flex: 0 0 auto;
+    }
+    .accent.green { background: var(--green); }
+    .slide-title {
+      margin: 0;
+      font-size: clamp(21px, 2.3vw, 42px);
+      line-height: 1.12;
+      font-weight: 750;
+      letter-spacing: -.01em;
+    }
+    .presenter {
+      color: var(--muted);
+      font-size: clamp(10px, .95vw, 16px);
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8vh;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(20, 34, 59, .93), rgba(16, 28, 50, .93));
+      border: 1px solid var(--border);
+      border-radius: clamp(10px, 1.1vw, 20px);
+      padding: 1.8vh 1.5vw;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, .18);
+      min-height: 0;
+    }
+    .card-title {
+      margin: 0 0 1.1vh;
+      font-size: clamp(12px, 1.18vw, 22px);
+      font-weight: 700;
+    }
+    .card-title.muted { color: var(--muted); }
+    .card-title.green { color: var(--green); }
+    .card-note {
+      margin: 1.1vh 0 0;
+      color: var(--muted);
+      font-size: clamp(10.5px, 1vw, 18px);
+      text-align: center;
+    }
+    .green { color: var(--green); }
+    .blue { color: var(--blue); }
+    .blue-light { color: var(--blue-light); }
+    .yellow { color: var(--yellow); }
+    .red { color: var(--red); }
+    .mono { font-family: var(--mono); }
+
+    .callout {
+      flex: 0 0 auto;
+      text-align: center;
+      padding: 1.15vh 1.3vw;
+      border-radius: clamp(8px, .8vw, 14px);
+      background: #12233b;
+      border: 1px solid var(--blue);
+      color: var(--blue-light);
+      font-size: clamp(11.5px, 1.08vw, 20px);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    /* ---------- Diapositive 1 : couverture ---------- */
+    .slide.cover {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-bottom: 5.5vh;
+    }
+    .cover-kicker {
+      font-size: clamp(11px, 1.08vw, 20px);
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--blue-light);
+      margin-bottom: 2vh;
+    }
+    .cover-title {
+      margin: 0;
+      font-size: clamp(46px, 6.8vw, 128px);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -.025em;
+      background: linear-gradient(90deg, #4ea1ff 0%, #53c7cc 48%, #4cd97b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .cover-subtitle {
+      margin: 2.2vh 0 0;
+      color: var(--muted);
+      font-size: clamp(16px, 1.95vw, 36px);
+      font-weight: 400;
+    }
+    .cover-rule {
+      width: clamp(180px, 21vw, 380px);
+      height: 3px;
+      margin: 2.6vh 0 2.8vh;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    }
+    .presenters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2vw;
+      width: min(84vw, 1120px);
+    }
+    .presenter-card {
+      position: relative;
+      padding: 2vh 1.7vw 2.1vh;
+      background: rgba(17, 28, 51, .92);
+      border: 1px solid var(--border);
+      border-radius: clamp(10px, 1vw, 18px);
+      text-align: left;
+      overflow: hidden;
+    }
+    .presenter-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: var(--blue);
+    }
+    .presenter-card.green::before { background: var(--green); }
+    .presenter-name {
+      font-size: clamp(18px, 1.95vw, 36px);
+      font-weight: 750;
+      line-height: 1.15;
+    }
+    .presenter-role {
+      margin-top: .65vh;
+      color: var(--muted);
+      font-size: clamp(11px, 1.05vw, 19px);
+    }
+    .cover-footer {
+      margin-top: 3.2vh;
+      color: var(--muted);
+      font-size: clamp(11px, 1vw, 18px);
+    }
+
+    /* ---------- Diapositive 2 : principe ---------- */
+    .principle-top {
+      flex: 1.05;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8vw;
+    }
+    .center-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .bits-row { display: flex; gap: .55vw; margin: 1.4vh 0 .2vh; }
+    .bits-row span {
+      display: grid;
+      place-items: center;
+      width: clamp(26px, 3vw, 58px);
+      height: clamp(34px, 4.1vw, 78px);
+      border: 1px solid var(--border);
+      border-radius: clamp(6px, .55vw, 11px);
+      background: #16243d;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: clamp(15px, 1.55vw, 30px);
+      font-weight: 700;
+    }
+    .rule-line {
+      font-size: clamp(13px, 1.3vw, 24px);
+      font-weight: 700;
+      margin: .7vh 0;
+    }
+    .rule-line span { color: var(--muted); margin: 0 .3vw; }
+    .principle-examples {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8vw;
+    }
+    .example-card {
+      display: flex;
+      align-items: center;
+      gap: 1.5vw;
+      border-color: rgba(76, 217, 123, .65);
+      background: linear-gradient(135deg, rgba(15, 42, 34, .95), rgba(17, 28, 51, .95));
+      padding: 1.5vh 1.5vw;
+    }
+    .example-card.yellow {
+      border-color: rgba(255, 209, 102, .65);
+      background: linear-gradient(135deg, rgba(42, 36, 18, .95), rgba(17, 28, 51, .95));
+    }
+    .big-symbol {
+      font-family: var(--mono);
+      font-size: clamp(38px, 4.2vw, 76px);
+      font-weight: 700;
+      line-height: 1;
+      min-width: 8vw;
+      text-align: center;
+      color: var(--green);
+    }
+    .example-card.yellow .big-symbol { color: var(--yellow); }
+    .example-info { flex: 1; min-width: 0; }
+    .example-main {
+      font-size: clamp(15px, 1.52vw, 28px);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .example-main .arrow { color: var(--muted); font-weight: 400; margin: 0 .3vw; }
+    .example-sub {
+      margin-top: .6vh;
+      text-align: center;
+      font-size: clamp(12px, 1.25vw, 23px);
+      font-weight: 700;
+    }
+    .bit-tiles { display: flex; gap: .35vw; margin-top: .9vh; justify-content: center; }
+    .bit-tiles i {
+      display: block;
+      width: clamp(20px, 2.25vw, 42px);
+      height: clamp(10px, 1.05vw, 19px);
+      border-radius: 4px;
+      background: var(--green);
+    }
+    .example-card.yellow .bit-tiles i { background: var(--yellow); }
+
+    /* ---------- Diapositive 3 : arbre ---------- */
+    .steps {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.1vw;
+    }
+    .step {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: clamp(8px, .8vw, 14px);
+      padding: 1.1vh 1vw;
+      text-align: center;
+      font-size: clamp(10.5px, .98vw, 18px);
+      font-weight: 700;
+      line-height: 1.22;
+    }
+    .step.highlight { color: var(--yellow); }
+    .step small { display: block; color: var(--muted); font-weight: 500; }
+    .tree-card {
+      flex: 1;
+      min-height: 0;
+      padding: 1.1vh 1.1vw 1.2vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .tree-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .tree-wrap svg { width: 100%; height: 100%; display: block; }
+    .tree-legend {
+      margin: .3vh 0 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: clamp(10.5px, .98vw, 18px);
+    }
+
+    /* ---------- Diapositive 4 : table des codes + encodage ---------- */
+    .encode-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: .92fr 1.18fr;
+      gap: 1.6vw;
+    }
+    .table-card { padding: 1.5vh 1.3vw; display: flex; flex-direction: column; justify-content: center; }
+    .codes-table { width: 100%; border-collapse: collapse; font-size: clamp(10px, .96vw, 19px); }
+    .codes-table th {
+      color: var(--muted);
+      font-size: .88em;
+      font-weight: 700;
+      text-align: center;
+      padding: .5vh .2vw;
+      border-bottom: 1px solid var(--border);
+    }
+    .codes-table th:first-child, .codes-table td:first-child { text-align: left; }
+    .codes-table td {
+      padding: .52vh .2vw;
+      text-align: center;
+      border-bottom: 1px solid rgba(43, 63, 99, .35);
+      line-height: 1.15;
+    }
+    .codes-table td:first-child { font-weight: 600; }
+    .codes-table td.mono { font-family: var(--mono); }
+    .codes-table tr:last-child td { border-bottom: none; }
+    .codes-table tr.row-e td { color: var(--green); font-weight: 700; }
+    .codes-table tr.row-c td:first-child, .codes-table tr.row-c td:nth-child(3) { color: var(--yellow); font-weight: 700; }
+    .table-note {
+      margin: 1.4vh 0 0;
+      color: var(--muted);
+      font-size: clamp(9.5px, .82vw, 15px);
+      line-height: 1.3;
+      text-align: center;
+    }
+    .encode-right { min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; }
+    .encode-map { flex: .92; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+    .map-list { display: flex; flex-direction: column; gap: .55vh; }
+    .map-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .9vw;
+      font-family: var(--mono);
+      font-size: clamp(17px, 1.85vw, 34px);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .map-row .arrow { color: var(--muted); font-family: var(--sans); font-weight: 400; }
+    .encode-stream { flex: 1.18; display: flex; flex-direction: column; justify-content: center; }
+    .encode-stream .card-title { text-align: center; }
+    .stream {
+      font-family: var(--mono);
+      color: #bfd7ff;
+      font-size: clamp(9.5px, 1vw, 19px);
+      line-height: 1.65;
+      letter-spacing: .015em;
+      word-break: break-all;
+      text-align: center;
+    }
+    .stream-stats {
+      margin-top: 1.2vh;
+      text-align: center;
+      color: var(--green);
+      font-size: clamp(13px, 1.35vw, 25px);
+      font-weight: 750;
+    }
+
+    /* ---------- Diapositive 5 : terminal ---------- */
+    .decode-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 1.6vw;
+    }
+    .terminal {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background: #0d1729;
+      border-color: #31476b;
+      overflow: hidden;
+    }
+    .term-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+      padding: .85vh 1vw;
+      background: #1b2a44;
+      border-bottom: 1px solid rgba(49, 71, 107, .6);
+      color: var(--muted);
+      font-size: clamp(10px, .9vw, 15px);
+    }
+    .term-dots { display: flex; gap: .45vw; }
+    .term-dots i { width: clamp(7px, .65vw, 11px); height: clamp(7px, .65vw, 11px); border-radius: 50%; background: var(--red); }
+    .term-dots i:nth-child(2) { background: var(--yellow); }
+    .term-dots i:nth-child(3) { background: var(--green); }
+    .term-title { flex: 1; text-align: center; transform: translateX(-1.5vw); }
+    .term-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.8vh 1.4vw;
+      gap: 1.4vh;
+      font-family: var(--mono);
+      font-size: clamp(10.5px, 1.05vw, 20px);
+      line-height: 1.45;
+      overflow: hidden;
+    }
+    .term-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .term-line.prompt { color: var(--green); font-weight: 600; }
+    .term-gap { height: 1.1vh; }
+    .decode-right { min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; }
+    .format-card { flex: 1.1; display: flex; flex-direction: column; justify-content: center; }
+    .format-card .card-title { text-align: center; margin-bottom: 2vh; }
+    .format-row {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 1vw;
+      align-items: baseline;
+      padding: .75vh 0;
+      font-size: clamp(10.5px, 1.04vw, 20px);
+    }
+    .format-row code { font-family: var(--mono); font-weight: 700; }
+    .format-row span { color: var(--muted); font-size: .88em; }
+    .lossless-card {
+      flex: .9;
+      display: flex;
+      align-items: center;
+      gap: 1.2vw;
+      border-color: var(--green);
+      background: linear-gradient(135deg, rgba(15, 42, 34, .95), rgba(17, 28, 51, .95));
+    }
+    .check {
+      flex: 0 0 auto;
+      width: clamp(34px, 3.4vw, 62px);
+      height: clamp(34px, 3.4vw, 62px);
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: var(--bg);
+      font-size: clamp(20px, 2vw, 38px);
+      font-weight: 900;
+    }
+    .lossless-title { color: var(--green); font-size: clamp(16px, 1.8vw, 35px); font-weight: 750; line-height: 1.2; }
+    .lossless-eq { margin-top: .7vh; font-size: clamp(12px, 1.25vw, 24px); font-weight: 700; }
+    .lossless-small { margin-top: .55vh; color: var(--muted); font-size: clamp(10px, 1vw, 19px); }
+
+    /* ---------- Diapositive 6 : résultats ---------- */
+    .formula {
+      flex: 0 0 auto;
+      padding: 1.05vh 1vw;
+      text-align: center;
+      color: var(--blue-light);
+      font-size: clamp(11.5px, 1.12vw, 21px);
+      font-weight: 700;
+    }
+    .formula .sep { color: var(--muted); margin: 0 1.2vw; font-weight: 400; }
+    .results-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap: 1.6vw;
+    }
+    .results-table-card { padding: 1.6vh 1.3vw; display: flex; flex-direction: column; justify-content: center; }
+    .results-table { width: 100%; border-collapse: collapse; font-size: clamp(10px, 1.02vw, 20px); }
+    .results-table th {
+      color: var(--muted);
+      font-size: .84em;
+      font-weight: 700;
+      padding: 0 .35vw 1.1vh;
+      text-align: center;
+      line-height: 1.15;
+      border-bottom: 1px solid var(--border);
+    }
+    .results-table td {
+      padding: 1.55vh .35vw;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: .96em;
+      white-space: nowrap;
+    }
+    .results-table th:first-child, .results-table td:first-child { text-align: left; padding-left: .6vw; }
+    .results-table td:first-child { font-family: var(--sans); font-weight: 700; }
+    .results-table td.gain { font-weight: 700; }
+    .results-table tr.highlight td {
+      background: rgba(18, 53, 36, .72);
+      border-top: 1px solid var(--green);
+      border-bottom: 1px solid var(--green);
+    }
+    .results-table tr.highlight td:first-child { border-radius: 8px 0 0 8px; }
+    .results-table tr.highlight td:last-child { border-radius: 0 8px 8px 0; }
+    .chart-card { padding: 1.6vh 1.4vw; display: flex; flex-direction: column; justify-content: center; }
+    .chart-card .card-title { text-align: center; }
+    .bar-item { margin-top: 1.6vh; }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 1vw;
+      align-items: baseline;
+      margin-bottom: .55vh;
+      font-size: clamp(10.5px, 1.04vw, 20px);
+      font-weight: 700;
+    }
+    .bar-top code { font-family: var(--mono); font-size: .9em; color: var(--muted); white-space: nowrap; }
+    .bar-track { width: 100%; height: clamp(10px, 1.35vh, 16px); background: rgba(43, 63, 99, .35); border-radius: 99px; overflow: hidden; }
+    .bar-fill {
+      height: 100%;
+      width: var(--w);
+      border-radius: 99px;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform .9s cubic-bezier(.2, .75, .25, 1);
+    }
+    .slide.active .bar-fill { transform: scaleX(1); }
+    .bar-fill.grey { background: #9fb0c8; }
+    .bar-fill.blue { background: var(--blue); }
+    .bar-fill.green { background: var(--green); }
+    .chart-note {
+      margin-top: 2.4vh;
+      text-align: center;
+      color: var(--green);
+      font-size: clamp(10px, 1vw, 19px);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    /* ---------- Diapositive 7 : conclusion ---------- */
+    .slide.conclusion {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-bottom: 7.5vh;
+    }
+    .conclusion-title {
+      margin: 0;
+      font-size: clamp(36px, 4.6vw, 78px);
+      font-weight: 800;
+      line-height: 1.05;
+    }
+    .conclusion-rule {
+      width: clamp(140px, 17vw, 300px);
+      height: 3px;
+      margin: 1.4vh 0 2.4vh;
+      border-radius: 99px;
+      background: var(--blue);
+    }
+    .chips { display: flex; gap: 1.4vw; justify-content: center; flex-wrap: wrap; }
+    .chip {
+      padding: 1.5vh 2.2vw;
+      border: 1px solid var(--blue);
+      border-radius: clamp(8px, .8vw, 14px);
+      background: rgba(17, 28, 51, .88);
+      color: var(--blue);
+      font-size: clamp(17px, 2vw, 38px);
+      font-weight: 750;
+      line-height: 1;
+    }
+    .chip.yellow { border-color: var(--yellow); color: var(--yellow); }
+    .chip.green { border-color: var(--green); color: var(--green); }
+    .conclusion-tech {
+      margin-top: 3.1vh;
+      color: var(--muted);
+      font-size: clamp(14px, 1.65vw, 31px);
+    }
+    .conclusion-thanks {
+      margin: 4.2vh 0 0;
+      font-size: clamp(30px, 4.2vw, 74px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -.015em;
+    }
+    .conclusion-names {
+      margin-top: 2.8vh;
+      color: var(--blue-light);
+      font-size: clamp(16px, 1.85vw, 35px);
+      font-weight: 750;
+    }
+    .conclusion-school {
+      margin-top: 1.1vh;
+      color: var(--muted);
+      font-size: clamp(11px, 1.08vw, 20px);
+    }
+    .conclusion-link {
+      margin-top: 2.2vh;
+      color: var(--blue);
+      font-family: var(--mono);
+      font-size: clamp(11px, 1.04vw, 19px);
+    }
+
+    /* ---------- Notes de l'orateur ---------- */
+    .speaker-notes {
+      position: absolute;
+      left: 4.2vw;
+      right: 4.2vw;
+      bottom: 8.8vh;
+      z-index: 20;
+      display: none;
+      padding: 1.3vh 1.5vw;
+      background: #09111f;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--yellow);
+      border-radius: 12px;
+      box-shadow: 0 14px 46px rgba(0, 0, 0, .55);
+      max-height: 29vh;
+      overflow: auto;
+      text-align: left;
+    }
+    body.notes-open .speaker-notes { display: block; }
+    .note-speaker {
+      margin-bottom: .6vh;
+      color: var(--yellow);
+      font-size: clamp(10.5px, .88vw, 15px);
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .speaker-notes p {
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(12px, 1.08vw, 19px);
+      line-height: 1.55;
+    }
+
+    /* ---------- Contrôles ---------- */
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(43, 63, 99, .35);
+      z-index: 60;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 14.2857%;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      border-radius: 0 99px 99px 0;
+      transition: width .28s ease;
+    }
+    .controls {
+      position: fixed;
+      left: 50%;
+      bottom: 1.35vh;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(13, 23, 41, .9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+      backdrop-filter: blur(8px);
+    }
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 5px 10px;
+      line-height: 1.15;
+      transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+    }
+    .ctrl-btn:hover:not(:disabled) { background: rgba(78, 161, 255, .16); border-color: rgba(78, 161, 255, .35); }
+    .ctrl-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .ctrl-btn:disabled { opacity: .3; cursor: default; }
+    .ctrl-btn.arrow { font-size: 20px; line-height: 1; padding: 3px 11px 5px; }
+    .ctrl-btn.active { background: rgba(255, 209, 102, .16); border-color: rgba(255, 209, 102, .5); color: var(--yellow); }
+    .counter {
+      min-width: 46px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+    }
+    .sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+    .dots { display: flex; align-items: center; gap: 5px; padding: 0 2px; }
+    .dot {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--border);
+      cursor: pointer;
+      transition: width .2s ease, background .2s ease;
+    }
+    .dot:hover { background: var(--muted); }
+    .dot.active { width: 20px; background: var(--blue); }
+    .hint {
+      position: fixed;
+      left: 1.7vw;
+      bottom: 2.1vh;
+      z-index: 55;
+      color: var(--dim);
+      font-size: 11px;
+      letter-spacing: .01em;
+      transition: opacity .4s ease;
+      pointer-events: none;
+    }
+    .hint.hidden { opacity: 0; }
+    @media (max-width: 760px) {
+      .hint { display: none; }
+      .controls { gap: 4px; padding: 5px 8px; }
+      .ctrl-btn { font-size: 11px; padding: 4px 7px; }
+      .counter { min-width: 36px; font-size: 11px; }
+      .dots { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+  <main class="deck" id="deck">
+
+    <!-- 1. COUVERTURE -->
+    <section class="slide cover active" data-slide="1">
+      <div class="cover-kicker">Projet de fin de module · Structures de Données</div>
+      <h1 class="cover-title">Codage de Huffman</h1>
+      <p class="cover-subtitle">Compression de données sans perte en Python</p>
+      <div class="cover-rule"></div>
+      <div class="presenters">
+        <article class="presenter-card blue">
+          <div class="presenter-name">HADDOU Outalha</div>
+          <div class="presenter-role">Principe et construction de l'arbre</div>
+        </article>
+        <article class="presenter-card green">
+          <div class="presenter-name">MALAL Yassine</div>
+          <div class="presenter-role">Encodage, décodage et résultats</div>
+        </article>
+      </div>
+      <div class="cover-footer">ENSET Mohammedia · Filière GLSID 2 / IIBDCC 2 / CCN 2 · Prof. RETAL Sara</div>
+      <aside class="speaker-notes">
+        <div class="note-speaker">HADDOU Outalha — Introduction</div>
+        <p>Bonjour. Je m'appelle HADDOU Outalha, et voici mon binôme MALAL Yassine. Nous vous présentons notre projet de fin de module : l'implémentation du codage de Huffman en Python, pour le module Structures de Données.</p>
+      </aside>
+    </section>
+
+    <!-- 2. PRINCIPE -->
+    <section class="slide" data-slide="2">
+      <header class="slide-head">
+        <div class="heading"><span class="accent"></span><h2 class="slide-title">Le principe du codage de Huffman</h2></div>
+        <span class="presenter">HADDOU Outalha</span>
+      </header>
+      <div class="slide-body">
+        <div class="principle-top">
+          <div class="card center-card">
+            <h3 class="card-title muted">Codage à longueur fixe (ASCII)</h3>
+            <div class="bits-row" aria-label="Huit bits">
+              <span>0</span><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span>
+            </div>
+            <p class="card-note">8 bits pour chaque caractère, même le plus fréquent</p>
+          </div>
+          <div class="card center-card">
+            <h3 class="card-title green">Codage de Huffman</h3>
+            <div class="rule-line green">Caractère fréquent <span>→</span> code COURT</div>
+            <div class="rule-line yellow">Caractère rare <span>→</span> code LONG</div>
+            <p class="card-note">Codes préfixes : le décodage est unique</p>
+          </div>
+        </div>
+        <div class="principle-examples">
+          <div class="card example-card green">
+            <span class="big-symbol">e</span>
+            <div class="example-info">
+              <div class="example-main">9 occurrences <span class="arrow">→</span> code 10</div>
+              <div class="example-sub green">seulement 2 bits</div>
+              <div class="bit-tiles"><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="card example-card yellow">
+            <span class="big-symbol">c</span>
+            <div class="example-info">
+              <div class="example-main">1 occurrence <span class="arrow">→</span> code 01010</div>
+              <div class="example-sub yellow">5 bits</div>
+              <div class="bit-tiles"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="callout">Compression sans perte : le texte décodé est strictement identique au texte original</div>
+      </div>
+      <aside class="speaker-notes">
+        <div class="note-speaker">HADDOU Outalha — Principe du codage</div>
+        <p>Le principe est simple : au lieu de coder chaque caractère sur huit bits, Huffman donne un code court aux caractères fréquents et un code long aux caractères rares. Par exemple, le e apparaît neuf fois : son code ne fait que deux bits. À l'inverse, un caractère rare comme le c reçoit cinq bits.</p>
+      </aside>
+    </section>
+
+    <!-- 3. ARBRE -->
+    <section class="slide" data-slide="3">
+      <header class="slide-head">
+        <div class="heading"><span class="accent"></span><h2 class="slide-title">Construire l'arbre avec un tas min</h2></div>
+        <span class="presenter">HADDOU Outalha</span>
+      </header>
+      <div class="slide-body">
+        <div class="steps">
+          <div class="step">1. Compter les<br>fréquences</div>
+          <div class="step">2. Tas min<br>(heapq)</div>
+          <div class="step highlight">3. Fusionner les<br>2 poids faibles</div>
+          <div class="step">4. Lire : 0 = gauche<br>1 = droite</div>
+        </div>
+        <div class="card tree-card">
+          <div class="tree-wrap">
+            <svg viewBox="0 0 1320 490" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arbre de Huffman de l'exemple">
+  <g stroke-linecap="round">
+    <line x1="709.4" y1="48.0" x2="351.7" y2="124.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="709.4" y1="48.0" x2="1067.2" y2="124.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="351.7" y1="124.0" x2="124.8" y2="200.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="351.7" y1="124.0" x2="578.6" y2="200.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="124.8" y1="200.0" x2="55.0" y2="276.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="124.8" y1="200.0" x2="194.6" y2="276.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="194.6" y1="276.0" x2="148.1" y2="352.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="194.6" y1="276.0" x2="241.2" y2="352.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="578.6" y1="200.0" x2="404.0" y2="276.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="578.6" y1="200.0" x2="753.1" y2="276.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="404.0" y1="276.0" x2="334.2" y2="352.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="404.0" y1="276.0" x2="473.8" y2="352.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="473.8" y1="352.0" x2="427.3" y2="428.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="473.8" y1="352.0" x2="520.4" y2="428.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="753.1" y1="276.0" x2="660.0" y2="352.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="753.1" y1="276.0" x2="846.2" y2="352.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="660.0" y1="352.0" x2="613.5" y2="428.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="660.0" y1="352.0" x2="706.5" y2="428.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="846.2" y1="352.0" x2="799.6" y2="428.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="846.2" y1="352.0" x2="892.7" y2="428.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="1067.2" y1="124.0" x2="985.8" y2="200.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="1067.2" y1="124.0" x2="1148.7" y2="200.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="1148.7" y1="200.0" x2="1078.8" y2="276.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="1148.7" y1="200.0" x2="1218.5" y2="276.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="1218.5" y1="276.0" x2="1171.9" y2="352.0" stroke="#5b6b82" stroke-width="2"/>
+    <line x1="1218.5" y1="276.0" x2="1265.0" y2="352.0" stroke="#5b6b82" stroke-width="2"/>
+  </g>
+  <g>
+    <rect x="513.6" y="76.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="521.6" y="86.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="889.3" y="76.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="897.3" y="86.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="221.2" y="152.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="229.2" y="162.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="466.1" y="152.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="474.1" y="162.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="72.9" y="228.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="80.9" y="238.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="160.7" y="228.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="168.7" y="238.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="154.3" y="304.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="162.3" y="314.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="218.9" y="304.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="226.9" y="314.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="474.3" y="228.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="482.3" y="238.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="666.8" y="228.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="674.8" y="238.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="352.1" y="304.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="360.1" y="314.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="439.9" y="304.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="447.9" y="314.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="433.6" y="380.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="441.6" y="390.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="498.1" y="380.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="506.1" y="390.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="689.5" y="304.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="697.5" y="314.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="800.6" y="304.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="808.6" y="314.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="619.7" y="380.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="627.7" y="390.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="684.3" y="380.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="692.3" y="390.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="805.9" y="380.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="813.9" y="390.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="870.4" y="380.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="878.4" y="390.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="1009.5" y="152.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="1017.5" y="162.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="1108.9" y="152.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="1116.9" y="162.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="1096.8" y="228.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="1104.8" y="238.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="1184.6" y="228.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="1192.6" y="238.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+    <rect x="1178.2" y="304.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="1186.2" y="314.3" text-anchor="middle" dominant-baseline="central" fill="#4ea1ff" font-size="14.5" font-weight="700" font-family="Consolas, monospace">0</text>
+    <rect x="1242.7" y="304.0" width="16" height="20" rx="4" fill="#0b1220"/><text x="1250.7" y="314.3" text-anchor="middle" dominant-baseline="central" fill="#ff6b6b" font-size="14.5" font-weight="700" font-family="Consolas, monospace">1</text>
+  </g>
+  <g>
+    <rect x="38.0" y="260.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="55.0" y="276.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">x</text>
+    <rect x="131.1" y="336.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="148.1" y="352.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">'</text>
+    <rect x="224.2" y="336.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="241.2" y="352.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">i</text>
+    <circle cx="194.6" cy="276.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="194.6" y="276.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">4</text>
+    <circle cx="124.8" cy="200.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="124.8" y="200.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">8</text>
+    <rect x="317.2" y="336.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="334.2" y="352.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">j</text>
+    <rect x="410.3" y="412.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="427.3" y="428.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">c</text>
+    <rect x="503.4" y="412.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="520.4" y="428.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">d</text>
+    <circle cx="473.8" cy="352.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="473.8" y="352.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">2</text>
+    <circle cx="404.0" cy="276.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="404.0" y="276.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">4</text>
+    <rect x="596.5" y="412.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="613.5" y="428.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">g</text>
+    <rect x="689.5" y="412.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="706.5" y="428.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">q</text>
+    <circle cx="660.0" cy="352.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="660.0" y="352.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">2</text>
+    <rect x="782.6" y="412.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="799.6" y="428.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">t</text>
+    <rect x="875.7" y="412.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="892.7" y="428.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">v</text>
+    <circle cx="846.2" cy="352.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="846.2" y="352.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">2</text>
+    <circle cx="753.1" cy="276.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="753.1" y="276.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">4</text>
+    <circle cx="578.6" cy="200.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="578.6" y="200.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">8</text>
+    <circle cx="351.7" cy="124.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="351.7" y="124.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">16</text>
+    <rect x="968.8" y="184.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="985.8" y="200.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">e</text>
+    <rect x="1051.8" y="260.0" width="54" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="1078.8" y="276.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">esp</text>
+    <rect x="1154.9" y="336.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="1171.9" y="352.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">u</text>
+    <rect x="1248.0" y="336.0" width="34" height="32" rx="7" fill="#123524" stroke="#4cd97b" stroke-width="1.8"/><text x="1265.0" y="352.3" text-anchor="middle" dominant-baseline="central" fill="#c9f7d6" font-size="15.5" font-weight="700" font-family="Consolas, monospace">s</text>
+    <circle cx="1218.5" cy="276.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="1218.5" y="276.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">7</text>
+    <circle cx="1148.7" cy="200.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="1148.7" y="200.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">12</text>
+    <circle cx="1067.2" cy="124.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="1067.2" y="124.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">21</text>
+    <circle cx="709.4" cy="48.0" r="18" fill="#13233f" stroke="#4ea1ff" stroke-width="1.9"/><text x="709.4" y="48.3" text-anchor="middle" dominant-baseline="central" fill="#f4f7fb" font-size="15" font-weight="700" font-family="Segoe UI, sans-serif">37</text>
+  </g>
+</svg>
+          </div>
+          <p class="tree-legend">Chaque feuille = un caractère · le chemin racine → feuille donne son code</p>
+        </div>
+      </div>
+      <aside class="speaker-notes">
+        <div class="note-speaker">HADDOU Outalha — Construction de l'arbre</div>
+        <p>Pour construire l'arbre, on compte les fréquences et on place chaque caractère dans un tas min. On fusionne les deux poids les plus faibles jusqu'à obtenir un seul arbre. Enfin, on lit les codes : zéro à gauche, un à droite. Je passe la parole à Yassine.</p>
+      </aside>
+    </section>
+
+    <!-- 4. TABLE DES CODES + ENCODAGE -->
+    <section class="slide" data-slide="4">
+      <header class="slide-head">
+        <div class="heading"><span class="accent green"></span><h2 class="slide-title">Table des codes et encodage</h2></div>
+        <span class="presenter">MALAL Yassine</span>
+      </header>
+      <div class="slide-body">
+        <div class="encode-layout">
+          <div class="card table-card">
+            <h3 class="card-title">Table des codes (14 symboles)</h3>
+            <table class="codes-table">
+              <thead>
+                <tr><th>Caract.</th><th>Fréq.</th><th>Code</th><th>Bits</th></tr>
+              </thead>
+              <tbody>
+                <tr class="row-e"><td>e</td><td class="mono">9</td><td class="mono">10</td><td class="mono">2</td></tr>
+                <tr><td>espace</td><td class="mono">5</td><td class="mono blue-light">110</td><td class="mono">3</td></tr>
+                <tr><td>s</td><td class="mono">4</td><td class="mono blue-light">1111</td><td class="mono">4</td></tr>
+                <tr><td>x</td><td class="mono">4</td><td class="mono yellow">000</td><td class="mono">3</td></tr>
+                <tr><td>u</td><td class="mono">3</td><td class="mono blue-light">1110</td><td class="mono">4</td></tr>
+                <tr><td>'</td><td class="mono">2</td><td class="mono blue-light">0010</td><td class="mono">4</td></tr>
+                <tr><td>i</td><td class="mono">2</td><td class="mono blue-light">0011</td><td class="mono">4</td></tr>
+                <tr><td>j</td><td class="mono">2</td><td class="mono blue-light">0100</td><td class="mono">4</td></tr>
+                <tr class="row-c"><td>c</td><td class="mono">1</td><td class="mono">01010</td><td class="mono">5</td></tr>
+                <tr><td>d</td><td class="mono">1</td><td class="mono blue-light">01011</td><td class="mono">5</td></tr>
+                <tr><td>g</td><td class="mono">1</td><td class="mono blue-light">01100</td><td class="mono">5</td></tr>
+                <tr><td>q</td><td class="mono">1</td><td class="mono blue-light">01101</td><td class="mono">5</td></tr>
+                <tr><td>t</td><td class="mono">1</td><td class="mono blue-light">01110</td><td class="mono">5</td></tr>
+                <tr><td>v</td><td class="mono">1</td><td class="mono blue-light">01111</td><td class="mono">5</td></tr>
+              </tbody>
+            </table>
+            <p class="table-note">Exemple : « je veux et j'exige d'exquises excuses »</p>
+          </div>
+          <div class="encode-right">
+            <div class="card encode-map">
+              <h3 class="card-title muted">Remplacer chaque caractère par son code</h3>
+              <div class="map-list">
+                <div class="map-row"><span>e</span><span class="arrow">→</span><span class="green">10</span></div>
+                <div class="map-row"><span>espace</span><span class="arrow">→</span><span class="blue">110</span></div>
+                <div class="map-row"><span>x</span><span class="arrow">→</span><span class="yellow">000</span></div>
+              </div>
+            </div>
+            <div class="card encode-stream">
+              <h3 class="card-title muted">Flux binaire obtenu : 127 bits</h3>
+              <div class="stream">01001011001111101110000110100111011001000010<br>10000001101100101100101100101000001101111000<br>111111101111110100000101011101111101111</div>
+              <div class="stream-stats">37 caractères → 127 bits = 16 octets</div>
+            </div>
+          </div>
+        </div>
+        <div class="callout">Flux seul : 16 octets au lieu de 37 octets → gain théorique de 56,8 %</div>
+      </div>
+      <aside class="speaker-notes">
+        <div class="note-speaker">MALAL Yassine — Table des codes et encodage</div>
+        <p>Merci Haddou. Voici la table des codes obtenue. Pour encoder, on remplace chaque caractère par son code : le e devient dix, l'espace devient un-un-zéro, et le x devient zéro-zéro-zéro. Le texte de trente-sept caractères donne alors cent vingt-sept bits, soit seize octets.</p>
+      </aside>
+    </section>
+
+    <!-- 5. TERMINAL / DÉCODAGE -->
+    <section class="slide" data-slide="5">
+      <header class="slide-head">
+        <div class="heading"><span class="accent green"></span><h2 class="slide-title">Encoder et décoder en ligne de commande</h2></div>
+        <span class="presenter">MALAL Yassine</span>
+      </header>
+      <div class="slide-body">
+        <div class="decode-layout">
+          <div class="card terminal">
+            <div class="term-bar">
+              <span class="term-dots"><i></i><i></i><i></i></span>
+              <span class="term-title">Terminal — projet_structure_donnee</span>
+            </div>
+            <div class="term-body">
+              <div class="term-line prompt">$ python huffman.py encoder exemples/exemple.txt</div>
+              <div class="term-line">Fichier compressé : resultats/exemple.huff</div>
+              <div class="term-line green">Décodage de vérification : OK (texte identique)</div>
+              <div class="term-gap"></div>
+              <div class="term-line prompt">$ python huffman.py decoder resultats/exemple.huff</div>
+              <div class="term-line">Texte décodé : je veux et j'exige d'exquises excuses</div>
+            </div>
+          </div>
+          <div class="decode-right">
+            <div class="card format-card">
+              <h3 class="card-title">Contenu du fichier .huff</h3>
+              <div class="format-row"><code class="blue">HUFF1</code><span>en-tête / numéro de format</span></div>
+              <div class="format-row"><code class="green">Arbre JSON</code><span>permet de reconstruire l'arbre</span></div>
+              <div class="format-row"><code class="yellow">Nombre de bits</code><span>ignore les zéros de bourrage</span></div>
+              <div class="format-row"><code class="blue-light">Octets compressés</code><span>le flux binaire regroupé par 8</span></div>
+            </div>
+            <div class="card lossless-card">
+              <div class="check">✓</div>
+              <div>
+                <div class="lossless-title">Compression sans perte</div>
+                <div class="lossless-eq">Texte décodé = texte original</div>
+                <div class="lossless-small">exemple.huff : 111 octets (en-tête inclus)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="speaker-notes">
+        <div class="note-speaker">MALAL Yassine — Encodage et décodage</div>
+        <p>Sur la ligne de commande, encoder crée un fichier point huff contenant l'arbre et les bits compressés. Decoder relit ce fichier, parcourt l'arbre bit par bit et retrouve exactement le texte original : la compression est sans perte.</p>
+      </aside>
+    </section>
+
+    <!-- 6. RÉSULTATS -->
+    <section class="slide" data-slide="6">
+      <header class="slide-head">
+        <div class="heading"><span class="accent green"></span><h2 class="slide-title">Taux de compression obtenus</h2></div>
+        <span class="presenter">MALAL Yassine</span>
+      </header>
+      <div class="slide-body">
+        <div class="card formula">Taux = taille compressée / taille originale <span class="sep">•</span> Gain = 1 − Taux</div>
+        <div class="results-layout">
+          <div class="card results-table-card">
+            <table class="results-table">
+              <thead>
+                <tr><th>Fichier</th><th>Original</th><th>Flux</th><th>.huff</th><th>Gain flux</th><th>Gain fichier</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>exemple.txt</td><td>37 o</td><td>16 o</td><td>111 o</td><td class="gain green">56,8 %</td><td class="gain red">−200,0 %</td></tr>
+                <tr class="highlight"><td>texte_long.txt</td><td>1 513 o</td><td>802 o</td><td>1 144 o</td><td class="gain green">47,0 %</td><td class="gain green">24,4 %</td></tr>
+                <tr><td>texte_repete.txt</td><td>995 o</td><td>455 o</td><td>569 o</td><td class="gain green">54,3 %</td><td class="gain green">42,8 %</td></tr>
+              </tbody>
+            </table>
+            <p class="table-note">Taux et gain mesurés sur les fichiers réels (octets) · .huff = en-tête inclus</p>
+          </div>
+          <div class="card chart-card">
+            <h3 class="card-title">Texte long — 1 477 caractères</h3>
+            <div class="bar-item">
+              <div class="bar-top"><span>Original : 1 513 octets</span><code>1 513 o</code></div>
+              <div class="bar-track"><div class="bar-fill grey" style="--w: 100%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-top"><span>Flux binaire : 802 octets</span><code>802 o (−47 %)</code></div>
+              <div class="bar-track"><div class="bar-fill blue" style="--w: 53%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-top"><span>Fichier .huff : 1 144 octets</span><code>1 144 o (−24 %)</code></div>
+              <div class="bar-track"><div class="bar-fill green" style="--w: 75.6%"></div></div>
+            </div>
+            <div class="chart-note">Gain sur le flux : 47,0 % · gain fichier complet : 24,4 %</div>
+          </div>
+        </div>
+        <div class="callout">Même avec l'en-tête, le fichier complet reste 24 % plus petit que l'original</div>
+      </div>
+      <aside class="speaker-notes">
+        <div class="note-speaker">MALAL Yassine — Taux de compression</div>
+        <p>Regardons les résultats. Sur le texte long, le flux passe de mille cinq cent treize à huit cent deux octets, soit quarante-sept pour cent de gain. Même avec l'en-tête, le fichier complet reste vingt-quatre pour cent plus petit.</p>
+      </aside>
+    </section>
+
+    <!-- 7. CONCLUSION -->
+    <section class="slide conclusion" data-slide="7">
+      <h2 class="conclusion-title">Conclusion</h2>
+      <div class="conclusion-rule"></div>
+      <div class="chips">
+        <div class="chip">✓ Simple</div>
+        <div class="chip yellow">✓ Rapide</div>
+        <div class="chip green">✓ Sans perte</div>
+      </div>
+      <div class="conclusion-tech">Arbres binaires · Tas min (heapq) · Python</div>
+      <div class="conclusion-thanks">Merci de votre attention</div>
+      <div class="conclusion-names">HADDOU Outalha &amp; MALAL Yassine</div>
+      <div class="conclusion-school">ENSET Mohammedia — Structures de Données — Prof. RETAL Sara</div>
+      <div class="conclusion-link">github.com/haddou111/projet_structure_donnee</div>
+      <aside class="speaker-notes">
+        <div class="note-speaker">MALAL Yassine — Conclusion</div>
+        <p>Conclusion : le codage de Huffman est simple, rapide et efficace. Il illustre parfaitement l'utilisation des arbres binaires et des tas min en algorithmique. Merci de votre attention.</p>
+      </aside>
+    </section>
+
+  </main>
+
+  <nav class="controls" aria-label="Contrôles de la présentation">
+    <button class="ctrl-btn arrow" id="prevBtn" type="button" title="Diapositive précédente (←)" aria-label="Diapositive précédente">‹</button>
+    <div class="dots" id="dots"></div>
+    <button class="ctrl-btn arrow" id="nextBtn" type="button" title="Diapositive suivante (→ ou Espace)" aria-label="Diapositive suivante">›</button>
+    <span class="counter" id="counter" aria-live="polite">1 / 7</span>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="Afficher / masquer les notes de l'orateur (N)" aria-pressed="false">Notes</button>
+    <button class="ctrl-btn" id="fullBtn" type="button" title="Plein écran (F)" aria-label="Plein écran">⛶</button>
+  </nav>
+  <div class="hint" id="hint">← → naviguer · F plein écran · N notes</div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const progressBar = document.getElementById('progressBar');
+      const counter = document.getElementById('counter');
+      const dots = document.getElementById('dots');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const notesBtn = document.getElementById('notesBtn');
+      const fullBtn = document.getElementById('fullBtn');
+      const hint = document.getElementById('hint');
+
+      slides.forEach(function (_, i) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot';
+        dot.setAttribute('aria-label', 'Aller à la diapositive ' + (i + 1));
+        dot.title = 'Diapositive ' + (i + 1);
+        dot.addEventListener('click', function () { goTo(i); hideHint(); });
+        dots.appendChild(dot);
+      });
+      const dotEls = Array.from(dots.children);
+
+      function update() {
+        counter.textContent = (current + 1) + ' / ' + total;
+        progressBar.style.width = ((current + 1) / total * 100) + '%';
+        dotEls.forEach(function (dot, i) { dot.classList.toggle('active', i === current); });
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === total - 1;
+      }
+
+      function goTo(index, updateHash) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach(function (slide, i) {
+          const active = i === current;
+          slide.classList.toggle('active', active);
+          slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+        update();
+        if (updateHash !== false) {
+          try {
+            history.replaceState(null, '', '#' + (current + 1));
+          } catch (error) {
+            location.hash = String(current + 1);
+          }
+        }
+      }
+
+      function hideHint() { hint.classList.add('hidden'); }
+
+      function toggleNotes() {
+        const open = document.body.classList.toggle('notes-open');
+        notesBtn.classList.toggle('active', open);
+        notesBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+        hideHint();
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+        hideHint();
+      }
+
+      prevBtn.addEventListener('click', function () { goTo(current - 1); hideHint(); });
+      nextBtn.addEventListener('click', function () { goTo(current + 1); hideHint(); });
+      notesBtn.addEventListener('click', toggleNotes);
+      fullBtn.addEventListener('click', toggleFullscreen);
+
+      document.addEventListener('keydown', function (event) {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const targetIsButton = event.target && event.target.closest && event.target.closest('button');
+        if (targetIsButton && (event.key === ' ' || event.key === 'Enter')) return;
+        switch (event.key) {
+          case 'ArrowRight':
+          case 'PageDown':
+          case ' ':
+            event.preventDefault();
+            goTo(current + 1);
+            hideHint();
+            break;
+          case 'ArrowLeft':
+          case 'PageUp':
+            event.preventDefault();
+            goTo(current - 1);
+            hideHint();
+            break;
+          case 'Home':
+            event.preventDefault();
+            goTo(0);
+            hideHint();
+            break;
+          case 'End':
+            event.preventDefault();
+            goTo(total - 1);
+            hideHint();
+            break;
+          case 'n':
+          case 'N':
+            event.preventDefault();
+            toggleNotes();
+            break;
+          case 'f':
+          case 'F':
+            event.preventDefault();
+            toggleFullscreen();
+            break;
+        }
+      });
+
+      // Navigation tactile (glissement horizontal).
+      let touchStartX = 0;
+      let touchStartY = 0;
+      document.addEventListener('touchstart', function (event) {
+        if (event.touches.length !== 1) return;
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+      }, { passive: true });
+      document.addEventListener('touchend', function (event) {
+        if (event.changedTouches.length !== 1) return;
+        const dx = event.changedTouches[0].clientX - touchStartX;
+        const dy = event.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          goTo(current + (dx < 0 ? 1 : -1));
+          hideHint();
+        }
+      }, { passive: true });
+
+      // Diapositive initiale depuis l'ancre (#1 à #7).
+      const hashSlide = parseInt((location.hash || '').replace('#', ''), 10);
+      const initial = (Number.isFinite(hashSlide) && hashSlide >= 1 && hashSlide <= total) ? hashSlide - 1 : 0;
+      goTo(initial, false);
+      setTimeout(hideHint, 7000);
+    })();
+  </script>
+</body>
+</html>
