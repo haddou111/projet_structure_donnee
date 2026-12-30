@@ -22,7 +22,7 @@ encodage binaire, décodage et calcul du taux de compression.
 | `rapport/RAPPORT_Huffman_HADDOU_MALAL.pdf` | Rapport final au format PDF. |
 | `rapport/RAPPORT_Huffman_HADDOU_MALAL.docx` | Version éditable du rapport. |
 | `rapport/images/` | Figures du rapport (arbre de Huffman, schéma, graphique). |
-| `video/VIDEO_Huffman_HADDOU_MALAL.mp4` | Vidéo d'animation Manim (1 min 56 s, 1080p, **sans son**). |
+| `video/VIDEO_Huffman_HADDOU_MALAL.mp4` | Vidéo d'animation Manim (1 min 37 s, 1080p, **sans son**, accélérée ×1,2). |
 | `video/README.md` | Découpage, minutage et commande de régénération de la vidéo. |
 | `SCRIPT_VIDEO.md` | Scripts de la vidéo de démonstration (HADDOU Outalha et MALAL Yassine). |
 | `tools/` | Scripts de génération des résultats, des figures et du rapport. |
